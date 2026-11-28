@@ -13,6 +13,11 @@ jobs:
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.9 }
-      - run: gradle assembleDebug --stacktrace
+      - name: Build
+        run: |
+          S=$(find . -name settings.gradle.kts -not -path "*/node_modules/*" | head -1)
+          echo "Project found at: $S"
+          cd "$(dirname "$S")"
+          gradle assembleDebug --console=plain
       - uses: actions/upload-artifact@v4
-        with: { name: DR-Editing-debug, path: app/build/outputs/apk/debug/*.apk }
+        with: { name: DR-Editing-debug, path: "**/build/outputs/apk/debug/*.apk" }
