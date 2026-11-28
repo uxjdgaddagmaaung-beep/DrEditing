@@ -16,7 +16,9 @@ jobs:
       - name: Unzip project
         run: |
           ls -la
-          unzip -q DREditing-src.zip -d project
+          Z="$(ls -t *.zip | head -1)"
+          echo "Using: $Z"
+          unzip -q "$Z" -d project
       - name: Build
         run: |
           S=$(find project -name settings.gradle.kts | head -1)
