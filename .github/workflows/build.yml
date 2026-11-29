@@ -10,12 +10,11 @@ jobs:
       - name: Android SDK packages
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.9 }
       - name: Unzip project
         run: |
-          ls -la
           Z="$(ls -t *.zip | head -1)"
           echo "Using: $Z"
           unzip -q "$Z" -d project
@@ -30,13 +29,10 @@ jobs:
             echo "## Build exit code: $code"
             echo '### Errors'
             echo '```'
-            grep -nE "^e: |What went wrong|error:|FAILURE|Exception" -A6 build.log | head -80
-            echo '```'
-            echo '### Last 40 lines'
-            echo '```'
-            tail -40 build.log
+            grep -nE "^e: |What went wrong" -A6 build.log | head -80
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          tail -30 build.log
           exit $code
       - uses: actions/upload-artifact@v4
         with: { name: DR-Editing-debug, path: "project/**/build/outputs/apk/debug/*.apk" }
